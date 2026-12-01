@@ -254,11 +254,16 @@ def _render_table(projects):
                 orig = next((x for x in projects if x.get('id') == pid), None)
                 if orig is None:
                     continue
-                new_total = (orig.get('received_amount', 0) or 0) + amt
+                already = orig.get('received_amount', 0) or 0
+                total = (orig.get('amount', 0) or 0) + add_total(orig)
+                new_total = already + amt
+                if new_total > total + 0.01:
+                    errs.append(f"{orig.get('project_code','')} 到账总额 {new_total:,.2f} 超过项目金额 {total:,.2f}，已跳过（避免重复入账）")
+                    continue
                 try:
                     get_connection().table('projects').update({
                         'received_amount': new_total,
-                        'payment_received': new_total >= (orig.get('amount', 0) or 0),
+                        'payment_received': new_total >= total - 0.01,
                         'received_date': received_date.strftime('%Y-%m-%d'),
                     }).eq('id', pid).execute()
                     n_ok += 1
@@ -267,7 +272,7 @@ def _render_table(projects):
             if n_ok:
                 st.success(f'✅ 已入账 {n_ok} 笔，刷新后「已到账」列会更新。到账项目可去上方「待开收据」开收据。')
             if errs:
-                st.error(f'⚠️ {len(errs)} 笔入账失败，请重试或联系管理员。')
+                st.error('⚠️ 部分项目未入账：\n' + '\n'.join(f'· {e}' for e in errs))
             if n_ok:
                 st.session_state.pop('overview_editor', None)
                 st.rerun()
