@@ -152,6 +152,7 @@ def _render_table(projects):
         rcvd = p.get('received_amount', 0) or 0
         total = (p.get('amount', 0) or 0) + add_total(p)
         remaining = max(total - rcvd, 0)
+        cur = p.get('currency', 'USD') or 'USD'
         if p.get('payment_received'):
             paid = '✅ 全款'
         elif rcvd > 0:
@@ -169,9 +170,9 @@ def _render_table(projects):
             '客户': p.get('client_short', '') or '',
             '项目名称': (p.get('project_name', '') or '')[:35],
             '编号': p.get('project_code', '') or '待分配',
-            '金额': total,
-            '已到账': rcvd,
-            '待收': remaining,
+            '金额': f"{cur} {total:,.0f}",
+            '已到账': f"{cur} {rcvd:,.0f}",
+            '待收': f"{cur} {remaining:,.0f}",
             '本次到账': 0.0,
             '到账状态': paid,
             '到账时间': _fmt_date_val(p.get('received_date')) or '',
@@ -194,9 +195,9 @@ def _render_table(projects):
         '客户': st.column_config.TextColumn('客户', pinned=True, width='small'),
         '项目名称': st.column_config.TextColumn('项目名称', pinned=True, width='medium'),
         '编号': st.column_config.TextColumn('编号', width='medium'),
-        '金额': st.column_config.NumberColumn('🟢 金额', format='%.0f', width='small'),
-        '已到账': st.column_config.NumberColumn('🟢 已到账', format='%.0f', width='small'),
-        '待收': st.column_config.NumberColumn('🟢 待收', format='%.0f', width='small'),
+        '金额': st.column_config.TextColumn('🟢 金额', width='small'),
+        '已到账': st.column_config.TextColumn('🟢 已到账', width='small'),
+        '待收': st.column_config.TextColumn('🟢 待收', width='small'),
         '本次到账': st.column_config.NumberColumn('🟢 本次到账', format='%.0f', min_value=0.0, width='small'),
         '到账状态': st.column_config.TextColumn('🟢 到账状态', width='small'),
         '到账时间': st.column_config.TextColumn('🟢 到账时间', width='small'),

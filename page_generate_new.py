@@ -543,8 +543,9 @@ def _act_submit(ed, user):
         total_contract = float(ed.get('amount',0))
         if 'inst_total' not in st.session_state:
             st.session_state['inst_total'] = int(ed.get('installment_total',1) or 1)
-        inst_total = st.selectbox("分几次付款", [1,2,3,4,5], key="inst_total",
-                                  help="全款选1，分两次选2")
+        inst_total = st.selectbox("付款方式", [1,2,3,4,5], key="inst_total",
+                                  format_func=lambda x: "全款" if x == 1 else f"分{x}期",
+                                  help="全款选「全款」，分期选「分2期」等")
         if inst_total > 1:
             if 'inst_cur' not in st.session_state:
                 st.session_state['inst_cur'] = min(int(ed.get('installment_current',1) or 1), inst_total)
